@@ -1,118 +1,87 @@
-import React from 'react';
-import { Pressable, Text, StyleSheet, View } from 'react-native';
-import Swipeable from 'react-native-gesture-handler/ReanimatedSwipeable';
-import Animated, {
-  FadeIn,
-  FadeOut,
-  LinearTransition,
-  ZoomIn,
-} from 'react-native-reanimated';
-import type { CampusEvent } from '../data/events';
+import React, { memo } from 'react';
+import { View, Text, Pressable, StyleSheet } from 'react-native';
+import { type CampusEvent } from '../data/events';
 
-interface EventRowProps {
+type EventRowProps = {
   event: CampusEvent;
-  isSaved: boolean;
-  onPress: () => void;
-  onToggleSaved: () => void;
-}
-
-export const EventRow: React.FC<EventRowProps> = ({
-  event,
-  isSaved,
-  onPress,
-  onToggleSaved,
-}) => {
-  return (
-    <Animated.View
-      entering={FadeIn}
-      exiting={FadeOut}
-      layout={LinearTransition}
-      style={styles.wrapper}
-    >
-      <Swipeable
-        friction={2}
-        rightThreshold={60}
-        renderRightActions={(_progress, _translation, swipeable) => (
-          <Pressable
-            onPress={() => {
-              onToggleSaved();
-              swipeable.close();
-            }}
-            style={styles.action}
-          >
-            <Text style={styles.actionText}>{isSaved ? 'Unsave' : 'Save'}</Text>
-          </Pressable>
-        )}
-      >
-        <Pressable
-          onPress={onPress}
-          onLongPress={onToggleSaved}
-          style={({ pressed }) => [styles.card, pressed && styles.cardPressed]}
-        >
-          <View style={styles.content}>
-            <Text style={styles.title}>{event.title}</Text>
-            <Text style={styles.subtext}>
-              {event.date} • {event.place}
-            </Text>
-          </View>
-          {isSaved && (
-            <Animated.Text entering={ZoomIn} style={styles.savedBadge}>
-              Saved
-            </Animated.Text>
-          )}
-        </Pressable>
-      </Swipeable>
-    </Animated.View>
-  );
+  saved: boolean;
+  onOpen: (id: number) => void;
+  onToggleSaved: (id: number) => void;
 };
 
+export const EventRow = memo(function EventRow({
+  event,
+  saved,
+  onOpen,
+  onToggleSaved,
+}: EventRowProps) {
+  return (
+    <Pressable
+      style={styles.card}
+      onPress={() => onOpen(event.id)}
+      onLongPress={() => onToggleSaved(event.id)}
+    >
+      <View style={styles.info}>
+        <Text style={styles.title}>{event.title}</Text>
+        <Text style={styles.meta}>{event.date}</Text>
+      </View>
+
+      <Pressable
+        style={[styles.saveButton, saved && styles.savedButton]}
+        onPress={() => onToggleSaved(event.id)}
+      >
+        <Text style={[styles.saveText, saved && styles.savedText]}>
+          {saved ? 'Saved' : 'Save'}
+        </Text>
+      </Pressable>
+    </Pressable>
+  );
+});
+
 const styles = StyleSheet.create({
-  wrapper: {
-    marginVertical: 4,
-  },
   card: {
-    minHeight: 44,
-    padding: 12,
-    backgroundColor: '#f9f9f9',
-    borderRadius: 8,
     flexDirection: 'row',
-    justifyContent: 'space-between',
     alignItems: 'center',
-  },
-  cardPressed: {
-    backgroundColor: '#e0e0e0',
-    borderColor: '#007AFF',
+    justifyContent: 'space-between',
+    padding: 14,
+    marginBottom: 10,
     borderWidth: 1,
+    borderColor: '#e0e0e0',
+    borderRadius: 10,
+    backgroundColor: '#fff',
   },
-  content: {
+  info: {
     flex: 1,
+    paddingRight: 12,
   },
   title: {
     fontSize: 16,
     fontWeight: '600',
+    marginBottom: 4,
   },
-  subtext: {
-    fontSize: 12,
+  meta: {
+    fontSize: 13,
     color: '#666',
-    marginTop: 2,
   },
-  savedBadge: {
-    color: '#007AFF',
-    fontWeight: 'bold',
-    marginLeft: 8,
-  },
-  action: {
+  saveButton: {
     minHeight: 44,
-    backgroundColor: '#007AFF',
+    minWidth: 72,
+    borderWidth: 1,
+    borderColor: '#007AFF',
+    borderRadius: 8,
     justifyContent: 'center',
     alignItems: 'center',
-    paddingHorizontal: 20,
-    borderRadius: 8,
-    marginLeft: 8,
+    paddingHorizontal: 12,
   },
-  actionText: {
-    color: '#fff',
+  savedButton: {
+    backgroundColor: '#007AFF',
+  },
+  saveText: {
+    color: '#007AFF',
     fontWeight: '600',
-    fontSize: 15,
+    fontSize: 14,
+  },
+  savedText: {
+    color: '#fff',
   },
 });

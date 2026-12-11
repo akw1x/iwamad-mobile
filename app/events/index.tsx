@@ -1,31 +1,48 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import {
   View,
   Text,
   TextInput,
   FlatList,
+  Pressable,
   StyleSheet,
   ActivityIndicator,
-  Pressable,
 } from 'react-native';
 import { router } from 'expo-router';
 import { useEvents } from '../../src/hooks/useEvents';
 import { useSavedIds } from '../../src/hooks/useSavedIds';
 import { EventRow } from '../../src/components/EventRow';
 
-const broken: number = 'text';
+function openEvent(id: number) {
+  router.push(`/events/${id}`);
+}
 
 export default function EventsScreen() {
   const [search, setSearch] = useState('');
+  const [onlySaved, setOnlySaved] = useState(false);
   const { savedIds, toggleSaved } = useSavedIds();
 
   const { data, isPending, isError, error, refetch, isRefetching } = useEvents();
+
+  const filteredEvents = useMemo(() => {
+    const list = data ?? [];
+    const q = search.trim().toLowerCase();
+    return list.filter((ev) => {
+      if (onlySaved && !savedIds.includes(ev.id)) {
+        return false;
+      }
+      if (q && !ev.title.toLowerCase().includes(q)) {
+        return false;
+      }
+      return true;
+    });
+  }, [data, search, onlySaved, savedIds]);
 
   if (isPending) {
     return (
       <View style={styles.center}>
         <ActivityIndicator size="large" color="#007AFF" />
-        <Text style={styles.statusText}>Loading events</Text>
+        <Text style={styles.statusText}>Loading events...</Text>
       </View>
     );
   }
@@ -33,8 +50,9 @@ export default function EventsScreen() {
   if (isError) {
     return (
       <View style={styles.center}>
-        <Text style={styles.errorTitle}>Could not load events</Text>
-        <Text style={styles.errorMessage}>{error.message}</Text>
+        <Text style={styles.errorText}>
+          {error instanceof Error ? error.message : 'Failed to load events'}
+        </Text>
         <Pressable style={styles.retryButton} onPress={() => refetch()}>
           <Text style={styles.retryText}>Try again</Text>
         </Pressable>
@@ -42,39 +60,42 @@ export default function EventsScreen() {
     );
   }
 
-  const filteredEvents = data.filter((e) =>
-    e.title.toLowerCase().includes(search.toLowerCase())
-  );
-
   return (
     <View style={styles.container}>
-      <Text style={styles.info}>
-        Swipe or long-press an event to save it. Saved: {savedIds.length}
-      </Text>
-
       <TextInput
-        style={styles.searchBox}
+        style={styles.searchInput}
         value={search}
         onChangeText={setSearch}
         placeholder="Search events"
         placeholderTextColor="#888"
       />
 
+      <Pressable
+        style={[styles.filterButton, onlySaved && styles.filterButtonActive]}
+        onPress={() => setOnlySaved((prev) => !prev)}
+      >
+        <Text
+          style={[styles.filterText, onlySaved && styles.filterTextActive]}
+        >
+          {onlySaved ? 'Showing saved' : 'Show saved only'}
+        </Text>
+      </Pressable>
+
       <FlatList
         data={filteredEvents}
-        keyExtractor={(e) => String(e.id)}
+        keyExtractor={(item) => String(item.id)}
+        onRefresh={refetch}
         refreshing={isRefetching}
-        onRefresh={() => refetch()}
         renderItem={({ item }) => (
           <EventRow
             event={item}
-            isSaved={savedIds.includes(item.id)}
-            onPress={() => router.push(`/events/${item.id}`)}
-            onToggleSaved={() => toggleSaved(item.id)}
+            saved={savedIds.includes(item.id)}
+            onOpen={openEvent}
+            onToggleSaved={toggleSaved}
           />
         )}
         ListEmptyComponent={
-          <Text style={styles.emptyText}>No events match</Text>
+          <Text style={styles.emptyText}>No events found</Text>
         }
       />
     </View>
@@ -84,8 +105,7 @@ export default function EventsScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    paddingHorizontal: 16,
-    paddingTop: 16,
+    padding: 16,
     backgroundColor: '#fff',
   },
   center: {
@@ -96,53 +116,61 @@ const styles = StyleSheet.create({
     backgroundColor: '#fff',
   },
   statusText: {
-    marginTop: 12,
-    fontSize: 16,
-    color: '#333',
-  },
-  errorTitle: {
-    fontSize: 18,
-    fontWeight: 'bold',
-    color: 'red',
-    marginBottom: 6,
-  },
-  errorMessage: {
-    fontSize: 14,
+    marginTop: 10,
+    fontSize: 15,
     color: '#555',
-    marginBottom: 16,
+  },
+  errorText: {
+    color: 'red',
+    fontSize: 15,
     textAlign: 'center',
+    marginBottom: 12,
   },
   retryButton: {
     minHeight: 44,
+    paddingHorizontal: 20,
     backgroundColor: '#007AFF',
-    paddingHorizontal: 24,
-    paddingVertical: 12,
     borderRadius: 8,
     justifyContent: 'center',
     alignItems: 'center',
   },
   retryText: {
     color: '#fff',
-    fontSize: 16,
     fontWeight: '600',
   },
-  info: {
-    fontSize: 14,
-    marginBottom: 8,
-    color: '#333',
-  },
-  searchBox: {
-    height: 44,
+  searchInput: {
+    minHeight: 44,
     borderWidth: 1,
     borderColor: '#ccc',
     borderRadius: 8,
     paddingHorizontal: 12,
-    marginBottom: 12,
+    marginBottom: 10,
     backgroundColor: '#fff',
+  },
+  filterButton: {
+    minHeight: 44,
+    borderWidth: 1,
+    borderColor: '#007AFF',
+    borderRadius: 8,
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginBottom: 12,
+  },
+  filterButtonActive: {
+    backgroundColor: '#007AFF',
+  },
+  filterText: {
+    color: '#007AFF',
+    fontWeight: '600',
+    fontSize: 15,
+  },
+  filterTextActive: {
+    color: '#fff',
   },
   emptyText: {
     textAlign: 'center',
+    color: '#666',
     marginTop: 24,
-    color: '#888',
+    fontSize: 15,
   },
 });
