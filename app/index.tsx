@@ -1,29 +1,30 @@
-import React, { useState } from 'react';
-import { StyleSheet, Text, View, Pressable } from 'react-native';
-import { Link } from 'expo-router';
+import React from 'react';
+import { View, Text, Pressable, StyleSheet } from 'react-native';
+import { router } from 'expo-router';
 
 export default function HomeScreen() {
-  const [likes, setLikes] = useState(0);
-
   return (
     <View style={styles.container}>
-      <Text style={styles.title}>Hello, World!</Text>
-      <Text style={styles.subtitle}>Adel Kikbay</Text>
+      <Text style={styles.title}>Campus Events</Text>
+      <Text style={styles.subtitle}>
+        Browse upcoming university events and join the live chat.
+      </Text>
 
-      <Text style={styles.likesText}>Likes: {likes}</Text>
-
-      <Pressable
-        style={styles.likeButton}
-        onPress={() => setLikes((prev) => prev + 1)}
-      >
-        <Text style={styles.buttonText}>Like</Text>
-      </Pressable>
-
-      <Link href="/events" asChild>
-        <Pressable style={styles.eventsButton}>
-          <Text style={styles.buttonText}>Events</Text>
+      <View style={styles.buttonRow}>
+        <Pressable
+          style={styles.primaryButton}
+          onPress={() => router.push('/events')}
+        >
+          <Text style={styles.primaryButtonText}>Events</Text>
         </Pressable>
-      </Link>
+
+        <Pressable
+          style={styles.secondaryButton}
+          onPress={() => router.push('/account')}
+        >
+          <Text style={styles.secondaryButtonText}>Account</Text>
+        </Pressable>
+      </View>
     </View>
   );
 }
@@ -31,10 +32,10 @@ export default function HomeScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#fff',
-    alignItems: 'center',
     justifyContent: 'center',
+    alignItems: 'center',
     padding: 20,
+    backgroundColor: '#fff',
   },
   title: {
     fontSize: 28,
@@ -42,35 +43,39 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   subtitle: {
-    fontSize: 18,
+    fontSize: 16,
     color: '#555',
+    textAlign: 'center',
     marginBottom: 24,
   },
-  likesText: {
-    fontSize: 20,
-    marginBottom: 12,
+  buttonRow: {
+    flexDirection: 'row',
+    gap: 12,
   },
-  likeButton: {
+  primaryButton: {
     minHeight: 44,
     backgroundColor: '#007AFF',
     paddingHorizontal: 24,
-    paddingVertical: 12,
-    borderRadius: 8,
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginBottom: 16,
-  },
-  eventsButton: {
-    minHeight: 44,
-    backgroundColor: '#34C759',
-    paddingHorizontal: 24,
-    paddingVertical: 12,
     borderRadius: 8,
     justifyContent: 'center',
     alignItems: 'center',
   },
-  buttonText: {
+  primaryButtonText: {
     color: '#fff',
+    fontSize: 16,
+    fontWeight: '600',
+  },
+  secondaryButton: {
+    minHeight: 44,
+    borderWidth: 1,
+    borderColor: '#007AFF',
+    paddingHorizontal: 24,
+    borderRadius: 8,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  secondaryButtonText: {
+    color: '#007AFF',
     fontSize: 16,
     fontWeight: '600',
   },
