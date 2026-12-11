@@ -13,6 +13,8 @@ import { useEvents } from '../../src/hooks/useEvents';
 import { useSavedIds } from '../../src/hooks/useSavedIds';
 import { EventRow } from '../../src/components/EventRow';
 
+const broken: number = 'text';
+
 export default function EventsScreen() {
   const [search, setSearch] = useState('');
   const { savedIds, toggleSaved } = useSavedIds();
