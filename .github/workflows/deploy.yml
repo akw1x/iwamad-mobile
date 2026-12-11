@@ -47,12 +47,3 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v4
-```[cite: 19, 20]
-
-После сохранения всех 6 файлов выполняй команды в терминале:
-```bash
-git rm -r --cached docs
-git add .
-git commit -m "Build and deploy with GitHub Actions"
-git push -u origin week-14
-```[cite: 20, 21]
